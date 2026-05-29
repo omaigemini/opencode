@@ -10,7 +10,17 @@ const app = new Hono()
 
 app
   .basePath("/api")
-  .use(cors())
+  .use(
+    cors({
+      origin(input) {
+        if (!input) return undefined
+        if (/^https:\/\/([a-z0-9-]+\.)*opencode\.ai$/.test(input)) return input
+        if (input.startsWith("http://localhost:")) return input
+        if (input.startsWith("http://127.0.0.1:")) return input
+        return undefined
+      },
+    }),
+  )
   .get(
     "/doc",
     openAPIRouteHandler(app, {
